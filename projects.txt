@@ -1,0 +1,12 @@
+# The GitHub repositories that docs/projects.md lists, as <owner>/<repo>, one
+# per line, in order. Run `dagger generate` after changing it.
+frantjc/forge
+frantjc/barge
+frantjc/sindri
+frantjc/kubectl-login
+frantjc/valheimw
+frantjc/port-forward
+frantjc/external-dns-dnsserver-webhook
+frantjc/go-steamcmd
+frantjc/go-encoding-vdf
+frantjc/x

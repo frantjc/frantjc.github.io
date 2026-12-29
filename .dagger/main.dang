@@ -1,0 +1,56 @@
+"""
+Development tasks for frantjc.github.io: generating its docs.
+"""
+type FrantjcGithubIoDev {
+  let githubToken: Secret!
+
+  new(
+    """
+    A GitHub token for gh, which refuses to run without one. Authenticated
+    requests also get a higher rate limit.
+    """
+    githubToken: Secret!,
+  ) {
+    self.githubToken = githubToken
+    self
+  }
+
+  """
+  Writes docs/projects.md: a table of the GitHub repositories that
+  projects.txt lists, in its order, each linking to its homepage, else to the
+  repository itself, and with its description, as GitHub has them.
+  """
+  projects(ws: Workspace!): Changeset! @generate {
+    let path = "docs/projects.md"
+    let src = ws.directory("/", include: [path])
+
+    let repos = ws.file("/projects.txt").contents
+      .split("\n")
+      .map { line => line.trimSpace }
+      .filter { line => line != "" and !line.hasPrefix("#") }
+    if (repos.length == 0) {
+      raise "projects.txt lists no repositories"
+    }
+
+    repos.each { repo =>
+      if (repo.split("/").length != 2) {
+        raise `projects.txt: expected <owner>/<repo>, got "${repo}"`
+      }
+    }
+
+    let header = "# Projects\n\n<!-- Generated from projects.txt by `dagger generate`. Do not edit. -->\n\n| Project | Description |\n| --- | --- |\n"
+    let row = `"| [\(.name)](\(if (.homepage // "") == "" then .html_url else .homepage end)) | \(.description // "" | gsub("\\|"; "\\|")) |"`
+
+    # gh at the version that mise.toml pins. The mise container mounts the
+    # workspace at /src, so the docs are written elsewhere.
+    mise(ws: ws, gitignore: true)
+      .container(tools: ["gh"])
+      .withSecretVariable("GITHUB_TOKEN", githubToken)
+      .withWorkdir("/out")
+      .withDirectory(".", src)
+      .withNewFile(path, header)
+      .withExec(["sh", "-c", `set -e; for r in "$@"; do gh api "repos/$r" --jq '${row}' >> ${path}; done`, "sh"] + repos)
+      .directory(".")
+      .changes(src)
+  }
+}

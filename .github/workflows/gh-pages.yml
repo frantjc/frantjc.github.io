@@ -1,5 +1,9 @@
 name: GitHub Pages
 on:
+  workflow_dispatch: {}
+  # Called by CI after it pushes generated docs, as its push doesn't trigger
+  # this workflow.
+  workflow_call: {}
   push:
     branches:
       - main
@@ -12,8 +16,13 @@ permissions:
 jobs:
   gh-pages:
     runs-on: ubuntu-latest
+    # One deploy at a time, the latest last, so that an older one can't
+    # overwrite a newer one.
+    concurrency: gh-pages
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: main
       - uses: mhausenblas/mkdocs-deploy-gh-pages@1.26
         env:
           GITHUB_TOKEN: ${{ github.token }}
