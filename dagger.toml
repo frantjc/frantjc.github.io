@@ -11,10 +11,10 @@ source = ".dagger"
 [sdks.dang.scopes.".dagger"]
 is-module = true
 name = "frantjc-github-io-dev"
-clients = ["dagger.io/linux/wolfi@fdec349f9aad840f2853bc2e6534f2555788da04", "github.com/frantjc/daggerverse/mise@d0e7ae08145284206d0a929c52171512abd17ca8"]
+clients = ["dagger.io/linux/wolfi@fdec349f9aad840f2853bc2e6534f2555788da04", "github.com/frantjc/daggerverse/mise@656c0f9ade9790cf6d1733d516ac88eeae2dc5ba"]
 
 [modules.mise]
-source = "github.com/frantjc/daggerverse/mise@d0e7ae08145284206d0a929c52171512abd17ca8"
+source = "github.com/frantjc/daggerverse/mise@656c0f9ade9790cf6d1733d516ac88eeae2dc5ba"
 
 [modules.mise.settings]
 gitignore = true
